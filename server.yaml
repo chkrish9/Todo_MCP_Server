@@ -1,0 +1,26 @@
+# Docker MCP Gateway — SSE transport
+# The MCP server now runs as an HTTP/SSE service.
+#
+# Start the stack first:
+#   docker compose up --build -d
+#
+# Then add to Claude Desktop (~/.../claude_desktop_config.json):
+#   {
+#     "mcpServers": {
+#       "todo-mcp-server": {
+#         "url": "http://localhost:3000/mcp"
+#       }
+#     }
+#   }
+#
+# Health check: http://localhost:3000/health
+
+name: todo-mcp-server
+title: Todo MCP Server
+type: server
+url: http://localhost:3001/mcp
+description: >
+  Manage todos and items organised by group, backed by PostgreSQL.
+  Tools: add_group, list_groups, add_todo, get_all_todos,
+  get_group_todos, update_todo, delete_todo, delete_group,
+  add_item, list_items, delete_item, link_item, list_item_links.

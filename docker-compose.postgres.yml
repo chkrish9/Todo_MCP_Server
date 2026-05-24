@@ -1,0 +1,31 @@
+# Postgres-only compose file for use with Docker MCP Gateway.
+# The MCP server container is managed by the Gateway itself,
+# so only Postgres needs to run here.
+#
+# Usage:
+#   docker compose -f docker-compose.postgres.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: todo_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${PGDATABASE:-tododb}
+      POSTGRES_USER:     ${PGUSER:-postgres}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      # Exposed on host so the MCP server container can reach it
+      # via host.docker.internal:5432
+      - "${PGPORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-postgres} -d ${PGDATABASE:-tododb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
